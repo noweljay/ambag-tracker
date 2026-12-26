@@ -28,8 +28,8 @@ export default function ConfirmScreen() {
       <Button
         label="Confirm"
         primary
-        onPress={() => {
-          toggleStudent(student.id);
+        onPress={async () => {
+          await toggleStudent(student.id);
           router.back();
         }}
       />

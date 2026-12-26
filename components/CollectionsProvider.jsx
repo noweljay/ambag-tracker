@@ -1,26 +1,49 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
-const COLLECTION = { id: '1', name: 'Class Shirt', amount: 250 };
-const STARTING_STUDENTS = [
-  { id: '1', name: 'Ana', paid: false },
-  { id: '2', name: 'Ben', paid: false },
-  { id: '3', name: 'Carla', paid: true },
-  { id: '4', name: 'Dan', paid: false },
-];
+import { initializeDatabase } from '../db/database';
+import { getCollection, getStudents, setStudentPaid } from '../db/queries';
 
 const CollectionsContext = createContext(null);
 
 export function CollectionsProvider({ children }) {
-  const [students, setStudents] = useState(STARTING_STUDENTS);
+  const [collection, setCollection] = useState(null);
+  const [students, setStudents] = useState([]);
 
-  function toggleStudent(studentId) {
-    setStudents(currentStudents => currentStudents.map(student => (
-      student.id === studentId ? { ...student, paid: !student.paid } : student
-    )));
+  useEffect(() => {
+    let active = true;
+
+    async function loadDatabase() {
+      await initializeDatabase();
+      const loadedCollection = await getCollection();
+      const loadedStudents = await getStudents(loadedCollection.id);
+
+      if (active) {
+        setCollection(loadedCollection);
+        setStudents(loadedStudents);
+      }
+    }
+
+    loadDatabase();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function toggleStudent(studentId) {
+    const student = students.find(item => String(item.id) === String(studentId));
+    if (!student || !collection) return;
+
+    await setStudentPaid(studentId, !student.paid);
+    const loadedStudents = await getStudents(collection.id);
+    setStudents(loadedStudents);
   }
 
   return (
-    <CollectionsContext.Provider value={{ collection: COLLECTION, students, toggleStudent }}>
+    <CollectionsContext.Provider value={{
+      collection: collection || { id: null, name: 'Loading...', amount: 250 },
+      students,
+      toggleStudent,
+    }}>
       {children}
     </CollectionsContext.Provider>
   );

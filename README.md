@@ -1,6 +1,6 @@
 # Ambag Tracker
 
-A simple contribution tracker for a class treasurer. Phase 1 is a refactor of the original prototype into an Expo Router project. It uses fictional sample data and keeps changes in memory only; payment status resets when the app restarts.
+A simple contribution tracker for a class treasurer. The app uses Expo Router and local SQLite storage. It includes fictional sample data only. Paid and unpaid changes survive app restarts.
 
 ## Install
 
@@ -24,8 +24,8 @@ A simple contribution tracker for a class treasurer. Phase 1 is a refactor of th
 2. Connect your phone and computer to the same Wi-Fi network.
 3. Scan the QR code shown in the terminal with Expo Go. On iPhone, use the Camera app if Expo Go does not open it directly.
 
-## Phase 1 check
+## Phase 2 check
 
 Open **Class Shirt**. Ana, Ben and Dan should be Unpaid, and Carla should be Paid. The total should show **Collected: ₱250 of ₱1000**. Tap a student, confirm the change, and check that the total and status update. Turn on **Show unpaid only** to hide paid students. Cancel or use Back to leave a screen without changing payment status.
 
-This phase does not save data after restart and does not include adding collections or students. The original single-file prototype is kept in `prototype/App.js` for comparison.
+Close and reopen the app, then check that the changed status is still there. The app does not include adding collections or students yet. The original single-file prototype is kept in `prototype/App.js` for comparison.
