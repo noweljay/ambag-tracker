@@ -1,4 +1,4 @@
-# Ambag Tracker: Project Spec (for an AI agent)
+# Ambag Tracker: MVP Spec (for an AI agent)
 
 Give this file to the agent at the start of a session. Read all of it before writing code.
 
@@ -16,9 +16,9 @@ Give this file to the agent at the start of a session. Read all of it before wri
 - **Success check:** a treasurer records one payment in under 15 seconds without help.
 
 ## 3. Scope
-**In scope:** collections (name, amount per student), student list per collection, mark paid or unpaid with confirmation, totals, filter unpaid, local saving, installable Android build.
+**In scope:** collections (name, amount per student), student list per collection, add collection, add student, mark paid or unpaid with confirmation, totals, filter unpaid, local saving, installable Android build. **This is the MVP: nothing else.**
 
-**Out of scope (do not add):** online payments, accounts or login, reminders or notifications, cloud sync, partial payments, backend server, real student data in the repo.
+**Out of scope (do not add):** edit or delete collections and students, search, undo, online payments, accounts or login, reminders or notifications, cloud sync, partial payments, backend server, real student data in the repo.
 
 ## 4. Tech stack
 | Part | Choice | Reason |
@@ -26,7 +26,7 @@ Give this file to the agent at the start of a session. Read all of it before wri
 | Framework | React Native with Expo | One JavaScript codebase, easy phone testing |
 | Language | JavaScript (TypeScript optional later) | Matches the existing prototype |
 | Navigation | React Navigation (native stack) | Standard, gives a proper Back behavior |
-| Storage | `expo-sqlite` (local, offline) | No server or account needed |
+| Storage | `expo-sqlite` (local, offline) | No server or account needed. MySQL is not used: it needs a hosted server and an API, which is out of scope for the MVP |
 | Build | EAS Build, Android APK | Produces an installable test release |
 
 Use Expo's recommended install commands (`npx expo install ...`) so package versions match the Expo version. Check the current Expo docs if unsure.
@@ -82,16 +82,17 @@ ambag-tracker/
 ## 9. Build plan (do in order, one phase per session)
 1. **Refactor:** split `App.js` into screens, components and `theme.js`. Add React Navigation. Behavior must stay identical to the prototype.
 2. **Persistence:** add SQLite, seed data, load and save paid status so it survives an app restart.
-3. **Management:** add and edit/delete collections and students with validation and empty states.
-4. **Polish:** search or filter, undo last change, large-text and narrow-screen fixes, clear error messages.
-5. **Release:** configure EAS, build an Android APK, install it on a real phone, test with a consenting treasurer.
-6. **Findings:** write anonymized results and one improvement or reason for deferral.
+3. **Add data:** add collection and add student screens with validation and empty states.
+4. **Release:** configure EAS, build an Android APK, install it on a real phone, test with a consenting treasurer, and write anonymized findings.
+
+**After the MVP (only if asked):** edit and delete, search, undo, partial payments, export or share a summary, cloud sync.
 
 ## 10. Testing (record expected vs. actual, with labeled screenshots)
 - Main path: mark Ana paid, total increases by the collection amount.
 - Cancel, Back and hardware Back change nothing.
 - Mark paid to unpaid decreases the total.
 - Restart the app: data is still there (from phase 2).
+- Add a collection and a student: both appear and survive a restart (from phase 3).
 - Empty list, very long name, large text, narrow screen.
 - Timed run: a treasurer records one payment, target under 15 seconds.
 
