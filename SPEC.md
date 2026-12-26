@@ -25,7 +25,7 @@ Give this file to the agent at the start of a session. Read all of it before wri
 |---|---|---|
 | Framework | React Native with Expo | One JavaScript codebase, easy phone testing |
 | Language | JavaScript (TypeScript optional later) | Matches the existing prototype |
-| Navigation | React Navigation (native stack) | Standard, gives a proper Back behavior |
+| Navigation | Expo Router (file-based, built on React Navigation) | Each file in `app/` is a screen; proper Back behavior |
 | Storage | `expo-sqlite` (local, offline) | No server or account needed. MySQL is not used: it needs a hosted server and an API, which is out of scope for the MVP |
 | Build | EAS Build, Android APK | Produces an installable test release |
 
@@ -42,6 +42,7 @@ students(id INTEGER PK, collection_id INTEGER FK, name TEXT, paid INTEGER 0/1, p
 - Seed with the fictional sample data on first launch only: Class Shirt, 250; Ana, Ben, Carla (paid), Dan.
 
 ## 6. Screens and navigation
+With Expo Router, each screen below is a file in `app/` (see section 8). Pass the selected collection through the route parameter (`[id]`).
 ```
 Collections -> Students (per collection) -> Confirm
 Collections -> Add Collection
@@ -66,21 +67,26 @@ Back always goes to the previous screen, including the Android hardware Back but
 - **Feedback:** after confirming, return to Students and show the updated total immediately. Optional brief toast "Ana marked paid."
 - **Accessibility checks:** narrow screen, large text, Back behavior, empty states, no layout overflow.
 
-## 8. Suggested folder structure
+## 8. Suggested folder structure (Expo Router)
 ```
 ambag-tracker/
-  App.js                 navigation setup only
-  src/
-    screens/             CollectionsScreen, StudentsScreen, ConfirmScreen, AddCollectionScreen, AddStudentScreen
-    components/          Button, StudentRow, TotalHeader, EmptyState
-    db/                  database.js (open, create tables, seed), queries.js
-    theme.js             colors, spacing, font sizes
+  app/                       every file here is a screen
+    _layout.jsx              navigation stack and shared header style
+    index.jsx                Collections screen
+    collection/[id].jsx      Students screen (id = collection id)
+    confirm.jsx              Confirm screen (params: studentId, collectionId)
+    add-collection.jsx       Add Collection
+    add-student.jsx          Add Student (params: collectionId)
+  components/                Button, StudentRow, TotalHeader, EmptyState
+  db/                        database.js (open, create tables, seed), queries.js
+  constants/theme.js         colors, spacing, font sizes
   README.md
   SPEC.md
 ```
+Do not put helper components inside `app/`: any file there becomes a screen.
 
 ## 9. Build plan (do in order, one phase per session)
-1. **Refactor:** split `App.js` into screens, components and `theme.js`. Add React Navigation. Behavior must stay identical to the prototype.
+1. **Refactor:** create the project with the default `create-expo-app` template (it includes Expo Router) and remove the sample screens. Rebuild the prototype as the screens in section 8, using components and `theme.js`. Behavior must stay identical to the prototype's `App.js` (commit `d63e7d6`).
 2. **Persistence:** add SQLite, seed data, load and save paid status so it survives an app restart.
 3. **Add data:** add collection and add student screens with validation and empty states.
 4. **Release:** configure EAS, build an Android APK, install it on a real phone, test with a consenting treasurer, and write anonymized findings.
