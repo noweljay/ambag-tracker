@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
 import { StudentRow } from '../../components/StudentRow';
 import { TotalHeader } from '../../components/TotalHeader';
@@ -11,7 +12,11 @@ import { colors, spacing, typography } from '../../constants/theme';
 export default function StudentsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
-  const { collection, students } = useCollections();
+  const { collection, students, loadCollection } = useCollections();
+
+  useEffect(() => {
+    loadCollection(id);
+  }, [id]);
   const [unpaidOnly, setUnpaidOnly] = useState(false);
   const filteredStudents = students.filter(student => !unpaidOnly || !student.paid);
   const collected = students.filter(student => student.paid).length * collection.amount;
@@ -31,6 +36,15 @@ export default function StudentsScreen() {
           thumbColor={colors.background}
         />
       </View>
+
+      <Button
+        label="Add student"
+        primary
+        onPress={() => router.push({
+          pathname: '/add-student',
+          params: { collectionId: String(id) },
+        })}
+      />
 
       {students.length === 0 ? (
         <EmptyState message="No students yet." />

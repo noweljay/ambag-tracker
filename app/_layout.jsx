@@ -17,6 +17,8 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ title: 'Collections' }} />
         <Stack.Screen name="collection/[id]" options={{ title: 'Students' }} />
         <Stack.Screen name="confirm" options={{ title: 'Confirm' }} />
+        <Stack.Screen name="add-collection" options={{ title: 'Add Collection' }} />
+        <Stack.Screen name="add-student" options={{ title: 'Add Student' }} />
       </Stack>
     </CollectionsProvider>
   );

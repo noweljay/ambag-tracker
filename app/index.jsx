@@ -7,14 +7,31 @@ import { colors, formatPeso, spacing, typography } from '../constants/theme';
 
 export default function CollectionsScreen() {
   const router = useRouter();
-  const { collection } = useCollections();
+  const { collections, loadCollection } = useCollections();
 
   return (
     <View style={styles.screen}>
       <Text style={styles.title}>Ambag Tracker</Text>
+
+      {collections.length === 0 ? (
+        <Text style={styles.empty}>No collections yet. Add one.</Text>
+      ) : (
+        collections.map(collection => (
+          <Button
+            key={collection.id}
+            label={`${collection.name} (${formatPeso(collection.amount)} each)  ›`}
+            onPress={async () => {
+              await loadCollection(collection.id);
+              router.push(`/collection/${collection.id}`);
+            }}
+          />
+        ))
+      )}
+
       <Button
-        label={`${collection.name} (${formatPeso(collection.amount)} each)  ›`}
-        onPress={() => router.push(`/collection/${collection.id}`)}
+        label="Add collection"
+        primary
+        onPress={() => router.push('/add-collection')}
       />
     </View>
   );
